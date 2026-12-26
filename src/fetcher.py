@@ -1,28 +1,8 @@
-import os
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
 
 import requests
 
-ENTREZ_EMAIL: str = os.environ["ENTREZ_EMAIL"]
-NCBI_API_KEY: str = os.environ["NCBI_API_KEY"]
-
-EUTILS_BASE: str = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
-KEYWORDS: list[str] = [
-    "pancreatoduodenectomy",
-    "pancreaticoduodenectomy",
-    "pancreatectomy",
-]
-
-
-@dataclass
-class Article:
-    pmid: str
-    title: str
-    abstract: str
-    authors: list[str]
-    journal: str
-    tldr: str
+from config import ENTREZ_EMAIL, EUTILS_URL, KEYWORDS, NCBI_API_KEY, Article
 
 
 def _params(**extra: str | int) -> dict[str, str | int]:
@@ -39,7 +19,7 @@ def _params(**extra: str | int) -> dict[str, str | int]:
 def esearch(days: int = 7) -> list[str]:
     query = " OR ".join(f'"{k}"[tiab]' for k in KEYWORDS)
     resp = requests.get(
-        url=f"{EUTILS_BASE}/esearch.fcgi",
+        url=f"{EUTILS_URL}/esearch.fcgi",
         params=_params(
             term=query,
             reldate=days,
@@ -57,7 +37,7 @@ def efetch(pmids: list[str]) -> list[Article]:
     if not pmids:
         return []
     resp = requests.post(
-        url=f"{EUTILS_BASE}/efetch.fcgi",
+        url=f"{EUTILS_URL}/efetch.fcgi",
         data=_params(id=",".join(pmids), retmode="xml"),
         timeout=60,
     )

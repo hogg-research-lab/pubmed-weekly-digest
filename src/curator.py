@@ -1,15 +1,9 @@
-import os
-
 import requests
 from pydantic import BaseModel
 
-from fetcher import Article, pubmed_query
+from config import MODEL, NVIDIA_API_KEY, NVIDIA_URL, TOP_N, Article
+from fetcher import pubmed_query
 
-NVIDIA_API_KEY: str = os.environ["NVIDIA_API_KEY"]
-
-INVOKE_URL: str = "https://integrate.api.nvidia.com/v1/chat/completions"
-MODEL: str = 'qwen/qwen4-35b-a3b'
-TOP_N: int = 7
 SELECT_PROMPT: str = (
     "You are a research assistant for a hepato-pancreato-biliary robotic surgery lab. "
     f"From the articles provided, select the {TOP_N} most important and relevant "
@@ -44,7 +38,7 @@ def select_articles(articles: list[Article]) -> list[Article]:
     if len(articles) <= TOP_N:
         return articles
     resp = requests.post(
-        url=INVOKE_URL,
+        url=NVIDIA_URL,
         headers={
             "Authorization": f"Bearer {NVIDIA_API_KEY}",
             "Accept": "application/json",
@@ -78,7 +72,7 @@ def summarize(article: Article) -> str:
     if not article.abstract:
         return "No abstract available."
     resp = requests.post(
-        url=INVOKE_URL,
+        url=NVIDIA_URL,
         headers={
             "Authorization": f"Bearer {NVIDIA_API_KEY}",
             "Accept": "application/json",
@@ -101,7 +95,7 @@ def summarize(article: Article) -> str:
     return resp.json()["choices"][0]["message"]["content"].strip()
 
 
-def curate() -> list[Article]:
+def llm_curation() -> list[Article]:
     selected = select_articles(pubmed_query())
     for article in selected:
         article.tldr = summarize(article)
@@ -110,7 +104,7 @@ def curate() -> list[Article]:
 
 # if __name__ == "__main__":
 #     with open("test.txt", "w", encoding="utf-8") as f:
-#         for article in curate():
+#         for article in llm_curation():
 #             print(article.title, file=f)
 #             print(article.tldr, file=f)
 #             print(file=f)

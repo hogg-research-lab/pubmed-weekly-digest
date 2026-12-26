@@ -1,6 +1,6 @@
 import os
 import xml.etree.ElementTree as ET
-from typing import Any
+from dataclasses import dataclass
 
 import requests
 
@@ -13,6 +13,16 @@ KEYWORDS: list[str] = [
     "pancreaticoduodenectomy",
     "pancreatectomy",
 ]
+
+
+@dataclass
+class Article:
+    pmid: str
+    title: str
+    abstract: str
+    authors: list[str]
+    journal: str
+    tldr: str
 
 
 def _params(**extra: str | int) -> dict[str, str | int]:
@@ -43,7 +53,7 @@ def esearch(days: int = 7) -> list[str]:
     return resp.json()["esearchresult"]["idlist"]
 
 
-def efetch(pmids: list[str]) -> list[dict[str, Any]]:
+def efetch(pmids: list[str]) -> list[Article]:
     if not pmids:
         return []
     resp = requests.post(
@@ -53,10 +63,17 @@ def efetch(pmids: list[str]) -> list[dict[str, Any]]:
     )
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
-    articles: list[dict[str, Any]] = []
+    articles: list[Article] = []
     for node in root.findall(".//PubmedArticle"):
         pmid = node.findtext(".//MedlineCitation/PMID", "")
-        title = node.find(".//ArticleTitle")
+        title_el = node.find(".//ArticleTitle")
+        title = (
+            "".join(title_el.itertext()).strip()
+            if title_el is not None
+            else ""
+        )
+        if title.startswith("[") and title.endswith("]."):
+            title = title[1:-2] + "."
         abstract = "\n".join(
             f"{p.get('Label')}: {''.join(p.itertext()).strip()}"
             if p.get("Label")
@@ -69,15 +86,24 @@ def efetch(pmids: list[str]) -> list[dict[str, Any]]:
             if a.findtext("LastName")
         ]
         articles.append(
-            {
-                "pmid": pmid,
-                "title": "".join(title.itertext()).strip()
-                if title is not None
-                else "",
-                "abstract": abstract,
-                "authors": authors,
-                "journal": node.findtext(".//Journal/Title", ""),
-                "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
-            }
+            Article(
+                pmid=pmid,
+                title=title,
+                abstract=abstract,
+                authors=authors,
+                journal=node.findtext(".//Journal/Title", ""),
+                tldr="",
+            )
         )
     return articles
+
+
+def pubmed_query() -> list[Article]:
+    return efetch(esearch())
+
+
+# if __name__ == "__main__":
+#     with open("test.txt", "w", encoding="utf-8") as f:
+#         for article in pubmed_query():
+#             print(article, file=f)
+#             print(file=f)

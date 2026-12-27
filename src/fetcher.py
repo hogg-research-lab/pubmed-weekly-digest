@@ -60,19 +60,11 @@ def efetch(pmids: list[str]) -> list[Article]:
             else "".join(p.itertext()).strip()
             for p in node.findall(".//Abstract/AbstractText")
         )
-        authors = [
-            f"{a.findtext('LastName')} {a.findtext('Initials', '')}".strip()
-            for a in node.findall(".//AuthorList/Author")
-            if a.findtext("LastName")
-        ]
-        if len(authors) > 3:
-            authors = authors[:3] + ["et al."]
         articles.append(
             Article(
                 pmid=pmid,
                 title=title,
                 abstract=abstract,
-                authors=authors,
                 journal=node.findtext(".//Journal/Title", ""),
                 tldr="",
             )

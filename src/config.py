@@ -7,7 +7,6 @@ class Article:
     pmid: str
     title: str
     abstract: str
-    authors: list[str]
     journal: str
     tldr: str
 

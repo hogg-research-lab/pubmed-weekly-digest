@@ -6,6 +6,7 @@ from config import GITHUB_URL, MODEL, Article
 def email_text(articles: list[Article]) -> str:
     lines = [
         "PubMed Weekly Digest",
+        "7 days, 7 papers, with concise summaries",
         date.today().strftime("%B %d, %Y"),
         "---",
         "",
@@ -14,12 +15,11 @@ def email_text(articles: list[Article]) -> str:
         lines += ["No new articles this week.", ""]
     for index, article in enumerate(articles, start=1):
         lines += [
-            f"{index}. {article.title}",
-            ", ".join(article.authors),
+            f"{index}. {article.title}\n",
             article.journal,
-            f"https://pubmed.ncbi.nlm.nih.gov/{article.pmid}/",
-            f"TL;DR: {article.tldr}",
-            "",
+            f"https://pubmed.ncbi.nlm.nih.gov/{article.pmid}/\n",
+            article.tldr,
+            "\n",
         ]
     lines += [
         "---",

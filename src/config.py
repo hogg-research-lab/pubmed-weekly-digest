@@ -13,6 +13,9 @@ class Article:
 
 
 # Secrets (from GitHub Secrets / env)
+EMAIL_SENDER: str = os.environ["EMAIL_SENDER"]
+EMAIL_RECEIVER: str = os.environ["EMAIL_RECEIVER"]
+EMAIL_PASSWORD: str = os.environ["EMAIL_PASSWORD"]
 ENTREZ_EMAIL: str = os.environ["ENTREZ_EMAIL"]
 NCBI_API_KEY: str = os.getenv("NCBI_API_KEY")
 NVIDIA_API_KEY: str = os.environ["NVIDIA_API_KEY"]
@@ -30,3 +33,10 @@ KEYWORDS: list[str] = [
 NVIDIA_URL: str = "https://integrate.api.nvidia.com/v1/chat/completions"
 MODEL: str = "qwen/qwen4-35b-a3b"
 TOP_N: int = 7
+
+# Email Settings
+SMTP_HOST: str = "smtp.gmail.com"
+SMTP_PORT: int = 465
+
+# GitHub Repository
+GITHUB_URL: str = "https://github.com/hogg-research-lab/pubmed-weekly-digest"

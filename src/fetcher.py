@@ -2,7 +2,7 @@ import xml.etree.ElementTree as ET
 
 import requests
 
-from config import ENTREZ_EMAIL, EUTILS_URL, KEYWORDS, NCBI_API_KEY, Article
+from config import ENTREZ_EMAIL, EUTILS_URL, KEYWORDS, NCBI_API_KEY, TOOL_NAME, Article
 
 
 def _params(**extra: str | int) -> dict[str, str | int]:
@@ -10,7 +10,7 @@ def _params(**extra: str | int) -> dict[str, str | int]:
         "db": "pubmed",
         "email": ENTREZ_EMAIL,
         "api_key": NCBI_API_KEY,
-        "tool": "pubmed-weekly-digest",
+        "tool": TOOL_NAME,
     }
     params.update(extra)
     return params
@@ -65,6 +65,8 @@ def efetch(pmids: list[str]) -> list[Article]:
             for a in node.findall(".//AuthorList/Author")
             if a.findtext("LastName")
         ]
+        if len(authors) > 3:
+            authors = authors[:3] + ["et al."]
         articles.append(
             Article(
                 pmid=pmid,
@@ -80,10 +82,3 @@ def efetch(pmids: list[str]) -> list[Article]:
 
 def pubmed_query() -> list[Article]:
     return efetch(esearch())
-
-
-# if __name__ == "__main__":
-#     with open("test.txt", "w", encoding="utf-8") as f:
-#         for article in pubmed_query():
-#             print(article, file=f)
-#             print(file=f)

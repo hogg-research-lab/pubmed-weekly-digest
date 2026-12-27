@@ -2,7 +2,6 @@ import requests
 from pydantic import BaseModel
 
 from config import MODEL, NVIDIA_API_KEY, NVIDIA_URL, TOP_N, Article
-from fetcher import pubmed_query
 
 SELECT_PROMPT: str = (
     "You are a research assistant for a hepato-pancreato-biliary robotic surgery lab. "
@@ -60,7 +59,6 @@ def select_articles(articles: list[Article]) -> list[Article]:
         },
         timeout=180,
     )
-    # print(resp.status_code, resp.text)
     resp.raise_for_status()
     content = resp.json()["choices"][0]["message"]["content"]
     selection = Selection.model_validate_json(content)
@@ -95,16 +93,8 @@ def summarize(article: Article) -> str:
     return resp.json()["choices"][0]["message"]["content"].strip()
 
 
-def llm_curation() -> list[Article]:
-    selected = select_articles(pubmed_query())
+def llm_curation(articles: list[Article]) -> list[Article]:
+    selected = select_articles(articles)
     for article in selected:
         article.tldr = summarize(article)
     return selected
-
-
-# if __name__ == "__main__":
-#     with open("test.txt", "w", encoding="utf-8") as f:
-#         for article in llm_curation():
-#             print(article.title, file=f)
-#             print(article.tldr, file=f)
-#             print(file=f)
